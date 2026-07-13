@@ -1,0 +1,57 @@
+.wrap { max-width: 480px; }
+.title { margin: 0 0 20px; font-size: 18px; }
+.muted { color: var(--muted); }
+
+.step {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 12px;
+  background: var(--surface);
+}
+.step.done { border-color: #1a7f37; background: #f0faf3; }
+.step.disabled { opacity: 0.5; pointer-events: none; }
+
+.stepNum {
+  width: 28px; height: 28px;
+  border-radius: 50%;
+  background: var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 600; flex-shrink: 0;
+}
+.step.done .stepNum { background: #1a7f37; color: #fff; }
+
+.stepBody { display: flex; flex-direction: column; gap: 6px; }
+
+.ok { color: #1a7f37; font-size: 13px; }
+
+.btn {
+  display: inline-block;
+  padding: 7px 16px;
+  border-radius: var(--radius);
+  background: var(--accent);
+  color: #fff;
+  font-size: 14px;
+  text-decoration: none;
+  width: fit-content;
+}
+.btn:hover { opacity: 0.88; text-decoration: none; }
+/* IBM brand blue */
+.btn.ibm { background: #0f62fe; }
+.btn.li { background: #0a66c2; }
+
+.hint { font-size: 13px; color: var(--muted); }
+
+.logout {
+  margin-top: 8px;
+  font-size: 13px;
+  color: var(--muted);
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+}

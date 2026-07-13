@@ -1,0 +1,46 @@
+{
+  "manifest_version": 3,
+  "name": "Outlook Social Connector",
+  "version": "1.0.0",
+  "description": "Find meeting attendees on LinkedIn, GitHub and more — directly from Outlook Web.",
+
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab"
+  ],
+
+  "host_permissions": [
+    "https://outlook.office.com/*",
+    "https://outlook.live.com/*",
+    "https://www.linkedin.com/*"
+  ],
+
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+
+  "content_scripts": [
+    {
+      "matches": [
+        "https://outlook.office.com/calendar/item/*",
+        "https://outlook.office.com/calendar/deeplink/compose*",
+        "https://outlook.live.com/calendar/*/event/*",
+        "https://outlook.live.com/calendar/*/view/event/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.linkedin.com/in/*"],
+      "js": ["linkedin-inject.js"],
+      "run_at": "document_idle"
+    }
+  ],
+
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Outlook Social Connector"
+  }
+}

@@ -1,0 +1,61 @@
+.wrap { margin-top: 32px; }
+.title { margin: 0 0 16px; font-size: 16px; }
+
+.attendeeBlock {
+  margin-bottom: 20px;
+  padding: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.attendeeName { margin-bottom: 10px; font-size: 14px; }
+.org { color: var(--muted); font-weight: normal; }
+.noMatch { font-size: 13px; color: var(--muted); margin: 0; }
+
+.cards { display: flex; flex-direction: column; gap: 10px; }
+
+.card {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.avatar {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.cardBody { flex: 1; min-width: 0; }
+
+.cardTop {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.networkBadge {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #dbe9ff;
+  color: var(--accent);
+}
+
+.confidence {
+  font-size: 11px;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.confHigh { background: #dafbe1; color: #1a7f37; }
+.confMedium { background: #fff8c5; color: #9a6700; }
+.confLow { background: #ffeef0; color: #cf222e; }
+
+.headline { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
