@@ -1,0 +1,18 @@
+{
+  "name": "outlook-social-connector",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "app/server",
+    "app/client",
+    "extension"
+  ],
+  "scripts": {
+    "dev": "concurrently -n server,client -c cyan,magenta \"npm run dev --workspace=app/server\" \"npm run dev --workspace=app/client\"",
+    "build": "npm run build --workspace=app/server && npm run build --workspace=app/client && npm run build --workspace=extension",
+    "lint": "npm run lint --workspace=app/server && npm run lint --workspace=app/client"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
