@@ -39,8 +39,9 @@ let _clientPromise: Promise<import('openid-client').Client> | null = null;
 function getOidcClient(): Promise<import('openid-client').Client> {
   if (_clientPromise) return _clientPromise;
 
-  const issuerUrl = process.env.IBM_SSO_ISSUER_URL ?? 'https://w3.ibm.com/security/sso-provisioner';
+  const issuerUrl = (process.env.IBM_SSO_ISSUER_URL ?? 'https://w3.ibm.com/security/sso-provisioner').trim();
 
+  console.log('[auth.ibm] Discovering issuer at:', JSON.stringify(issuerUrl));
   _clientPromise = Issuer.discover(issuerUrl).then((issuer) => {
     console.log('[auth.ibm] Discovered OIDC issuer:', issuer.issuer);
     return new issuer.Client({

@@ -1,4 +1,11 @@
 import 'dotenv/config';
+
+// IBM's OIDC endpoint uses an internal CA not trusted by Node.js outside IBM network.
+// Disable TLS verification in non-production environments.
+if (process.env.NODE_ENV !== 'production') {
+  process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0';
+}
+
 import express from 'express';
 import session from 'express-session';
 import cors from 'cors';
