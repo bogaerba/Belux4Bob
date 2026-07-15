@@ -12,6 +12,7 @@ import cors from 'cors';
 
 import { authIbmRouter } from './routes/auth.ibm';
 import { authLinkedInRouter } from './routes/auth.linkedin';
+import { authBypassRouter } from './routes/auth.bypass';
 import { meetingsRouter } from './routes/meetings';
 import { socialRouter } from './routes/social';
 import { authMiddleware } from './middleware/auth';
@@ -48,6 +49,7 @@ app.get('/api/health', (_req, res) => {
 
 app.use('/api/auth/ibm', authIbmRouter);
 app.use('/api/auth/linkedin', authLinkedInRouter);
+app.use('/api/auth/bypass-token', authBypassRouter);
 app.use('/api/meetings', authMiddleware, meetingsRouter);
 app.use('/api/social', authMiddleware, socialRouter);
 
@@ -58,6 +60,7 @@ app.get('/api/auth/me', (req, res) => {
     ibm: sess.ibmUser ?? null,
     microsoft: sess.microsoftUser ?? null,
     linkedin: sess.linkedinUser ?? null,
+    bypassEnabled: process.env.BYPASS_TOKEN_AUTH === 'true',
   });
 });
 

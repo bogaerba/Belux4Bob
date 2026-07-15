@@ -55,3 +55,37 @@
   cursor: pointer;
   text-decoration: underline;
 }
+
+/* ── Dev bypass ─────────────────────────────────────────────── */
+.bypass {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border: 1px dashed #f0a500;
+  border-radius: var(--radius);
+  background: #fffbf0;
+}
+
+.bypassLabel {
+  font-size: 12px;
+  color: #7a5a00;
+  font-weight: 500;
+}
+
+.bypassBtn {
+  background: #f0a500;
+  cursor: pointer;
+  font-size: 13px;
+}
+.bypassBtn:hover { opacity: 0.88; }
+
+.hiddenInput {
+  display: none;
+}
+
+.bypassError {
+  font-size: 12px;
+  color: #cf222e;
+}

@@ -19,8 +19,7 @@ router.post('/search', async (req: Request, res: Response) => {
   }
 
   try {
-    const sess = req.session as AppSession;
-    const results = await searchSocial(attendees, sess.linkedinTokens?.accessToken);
+    const results = await searchSocial(attendees);
     res.json(results);
   } catch (err) {
     console.error('[social] search failed', err);

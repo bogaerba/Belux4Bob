@@ -25,7 +25,6 @@ function sleep(ms: number): Promise<void> {
 
 export async function searchSocial(
   attendees: AttendeeQuery[],
-  linkedinToken?: string,
 ): Promise<AttendeeSearchResult[]> {
   const results: AttendeeSearchResult[] = [];
 
@@ -41,20 +40,16 @@ export async function searchSocial(
 
     const profiles: SocialProfile[] = [];
 
-    // ── LinkedIn ──────────────────────────────────────────────────────────
-    if (linkedinToken) {
-      try {
-        const liProfiles = await searchLinkedIn(attendee, linkedinToken);
-        profiles.push(...liProfiles);
-      } catch (err) {
-        console.warn('[social] LinkedIn search failed, falling back to CSE', err);
-        const fallback = await googleCseFallback(attendee);
-        profiles.push(...fallback);
-      }
-    } else {
-      // No LinkedIn token — use Google CSE fallback
-      const fallback = await googleCseFallback(attendee);
-      profiles.push(...fallback);
+    // ── LinkedIn public search via Google CSE ─────────────────────────────
+    // The "Sign In with LinkedIn using OpenID Connect" product only exposes
+    // the /v2/userinfo endpoint for the authenticated user — it does NOT
+    // grant access to people search APIs (/v2/people, /v2/search).
+    // We use Google CSE (site:linkedin.com/in) as the search layer instead.
+    try {
+      const cseProfiles = await googleCseFallback(attendee);
+      profiles.push(...cseProfiles);
+    } catch (err) {
+      console.warn('[social] Google CSE failed for', attendee.displayName, err);
     }
 
     // ── GitHub (no auth required) ─────────────────────────────────────────
@@ -72,37 +67,7 @@ export async function searchSocial(
   return results;
 }
 
-// ── LinkedIn People Search ────────────────────────────────────────────────────
-async function searchLinkedIn(
-  attendee: AttendeeQuery,
-  token: string,
-): Promise<SocialProfile[]> {
-  const keywords = [attendee.displayName, attendee.organization]
-    .filter(Boolean)
-    .join(' ');
-
-  const res = await axios.get('https://api.linkedin.com/v2/people', {
-    params: { q: 'search', keywords, count: 5 },
-    headers: { Authorization: `Bearer ${token}` },
-  });
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const elements: any[] = res.data?.elements ?? [];
-  return elements.map((el) => {
-    const name = `${el.localizedFirstName ?? ''} ${el.localizedLastName ?? ''}`.trim();
-    const confidence = scoreConfidence(name, attendee.displayName, attendee.organization);
-    return {
-      network: 'linkedin',
-      name,
-      headline: el.localizedHeadline ?? '',
-      profileUrl: `https://www.linkedin.com/in/${el.vanityName ?? el.id}`,
-      pictureUrl: el.profilePicture?.displayImage ?? '',
-      confidence,
-    };
-  });
-}
-
-// ── Google Custom Search Engine fallback ─────────────────────────────────────
+// ── Google Custom Search Engine (primary LinkedIn search layer) ───────────────
 async function googleCseFallback(attendee: AttendeeQuery): Promise<SocialProfile[]> {
   const cx = process.env.GOOGLE_CSE_ID;
   const key = process.env.GOOGLE_CSE_API_KEY;

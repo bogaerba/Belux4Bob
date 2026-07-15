@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useRef, useState } from 'react';
 import { AuthState } from '../types';
 import styles from './AuthFlow.module.css';
 
@@ -6,15 +6,50 @@ interface Props {
   auth: AuthState;
   loading: boolean;
   onLogout: () => void;
+  onAuthRefresh: () => void;
 }
 
-export function AuthFlow({ auth, loading, onLogout }: Props) {
+export function AuthFlow({ auth, loading, onLogout, onAuthRefresh }: Props) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [bypassError, setBypassError] = useState<string | null>(null);
+  const [bypassLoading, setBypassLoading] = useState(false);
+
   if (loading) {
     return <p className={styles.muted}>Checking authentication…</p>;
   }
 
   const ibmOk = !!auth.ibm;
   const liOk = !!auth.linkedin;
+
+  async function handleBypassFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setBypassError(null);
+    setBypassLoading(true);
+
+    try {
+      const token = (await file.text()).trim();
+      const res = await fetch('/api/auth/bypass-token', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token }),
+      });
+      const data = await res.json() as { ok?: boolean; error?: string };
+      if (!res.ok || !data.ok) {
+        setBypassError(data.error ?? 'Unknown error');
+      } else {
+        onAuthRefresh();
+      }
+    } catch (err) {
+      setBypassError(String(err));
+    } finally {
+      setBypassLoading(false);
+      // Reset so the same file can be re-selected after an error
+      if (fileInputRef.current) fileInputRef.current.value = '';
+    }
+  }
 
   return (
     <div className={styles.wrap}>
@@ -37,6 +72,29 @@ export function AuthFlow({ auth, loading, onLogout }: Props) {
               <a className={`${styles.btn} ${styles.ibm}`} href="/api/auth/ibm">
                 Sign in with IBM w3 SSO
               </a>
+
+              {/* Dev bypass — only shown when BYPASS_TOKEN_AUTH=true on the server */}
+              {auth.bypassEnabled && (
+                <div className={styles.bypass}>
+                  <span className={styles.bypassLabel}>
+                    Dev bypass — load token from file:
+                  </span>
+                  <label className={`${styles.btn} ${styles.bypassBtn}`}>
+                    {bypassLoading ? 'Loading…' : 'Choose token file'}
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      accept=".txt,.jwt,*"
+                      className={styles.hiddenInput}
+                      disabled={bypassLoading}
+                      onChange={handleBypassFile}
+                    />
+                  </label>
+                  {bypassError && (
+                    <span className={styles.bypassError}>{bypassError}</span>
+                  )}
+                </div>
+              )}
             </>
           )}
         </div>

@@ -67,7 +67,7 @@ function Inner() {
         {/* Auth section */}
         {(!isAuthenticated || !auth.linkedin) && (
           <section className={styles.section}>
-            <AuthFlow auth={auth} loading={authLoading} onLogout={logout} />
+            <AuthFlow auth={auth} loading={authLoading} onLogout={logout} onAuthRefresh={refresh} />
           </section>
         )}
 

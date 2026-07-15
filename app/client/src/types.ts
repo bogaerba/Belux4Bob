@@ -35,4 +35,5 @@ export interface AuthState {
   ibm: { displayName: string; email: string; ibmId: string } | null;
   microsoft: { displayName: string; email: string } | null;
   linkedin: { name: string; headline: string; pictureUrl: string } | null;
+  bypassEnabled?: boolean;
 }
